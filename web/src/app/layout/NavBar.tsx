@@ -4,17 +4,19 @@ import {
   AppBar,
   Toolbar,
   Typography,
-  Button,
   Container,
   MenuItem,
   MenuList,
+  LinearProgress,
 } from '@mui/material'
+import { NavLink } from 'react-router'
+import MenuItemLink from '../shared/components/MenuItemLink'
+import { useStore } from '../../lib/hooks/useStore'
+import { Observer } from 'mobx-react-lite'
 
-type Props = {
-  openForm: () => void
-}
+export default function NavBar() {
+  const { uiStore } = useStore()
 
-export default function NavBar({ openForm }: Props) {
   return (
     <Box sx={{ flexGrow: 1 }}>
       <AppBar
@@ -22,12 +24,17 @@ export default function NavBar({ openForm }: Props) {
         sx={{
           backgroundImage:
             'linear-gradient(135deg, red 0%, blue 70%, green 90%)',
+          position: 'relative',
         }}
       >
         <Container maxWidth="xl">
           <Toolbar sx={{ display: 'flex', justifyContent: 'space-between' }}>
             <MenuList>
-              <MenuItem sx={{ display: 'flex', gap: 2 }}>
+              <MenuItem
+                component={NavLink}
+                to="/"
+                sx={{ display: 'flex', gap: 2 }}
+              >
                 <Group fontSize="large" />
                 <Typography variant="h4" sx={{ fontWeight: 'bold' }}>
                   Activities
@@ -35,26 +42,29 @@ export default function NavBar({ openForm }: Props) {
               </MenuItem>
             </MenuList>
             <MenuList disablePadding sx={{ display: 'flex' }}>
-              <MenuItem sx={{ fontSize: '1.2rem', textTransform: 'uppercase' }}>
-                Activities
-              </MenuItem>
-              <MenuItem sx={{ fontSize: '1.2rem', textTransform: 'uppercase' }}>
-                About
-              </MenuItem>
-              <MenuItem sx={{ fontSize: '1.2rem', textTransform: 'uppercase' }}>
-                Contact
-              </MenuItem>
+              <MenuItemLink to="/activities">Activities</MenuItemLink>
+              <MenuItemLink to="/createActivity">Create activity</MenuItemLink>
+              <MenuItemLink to="/counter">Counter</MenuItemLink>
             </MenuList>
-            <Button
-              onClick={openForm}
-              size="large"
-              variant="contained"
-              color="warning"
-            >
-              Create activity
-            </Button>
+            User menu
           </Toolbar>
         </Container>
+        <Observer>
+          {() =>
+            uiStore.isLoading ? (
+              <LinearProgress
+                color="secondary"
+                sx={{
+                  position: 'absolute',
+                  bottom: 0,
+                  left: 0,
+                  right: 0,
+                  height: 5,
+                }}
+              />
+            ) : null
+          }
+        </Observer>
       </AppBar>
     </Box>
   )

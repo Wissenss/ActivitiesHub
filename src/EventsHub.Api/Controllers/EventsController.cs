@@ -19,11 +19,7 @@ public class EventsController : EventsHubBaseController
     [ProducesResponseType(typeof(Event), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<Event>> GetEventDetailAsync(string id)
     {
-        var result = await Mediator.Send(new GetEventDetails.Query { Id = id });
-
-        if (result == null) return NotFound("The event was not found");
-
-        return result;
+        return await Mediator.Send(new GetEventDetails.Query { Id = id });
     }
 
     [HttpPost]
@@ -47,7 +43,7 @@ public class EventsController : EventsHubBaseController
     [HttpDelete("{id}")]
     [ProducesResponseType(typeof(void), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(void), StatusCodes.Status404NotFound)]
-    public async Task<ActionResult> DeleteEvent(string id)
+    public async Task<ActionResult> DeleteEventAsync(string id)
     {
         await Mediator.Send(new DeleteEvent.Command { Id = id });
         return Ok();
